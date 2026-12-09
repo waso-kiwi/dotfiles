@@ -240,10 +240,6 @@
           "showMicPercent": false,
           "showBatteryIcon": false,
           "showDoNotDisturbIcon": true
-        },
-        {
-          "id": "bongoCat",
-          "enabled": true
         }
       ],
       "spacing": 4,
@@ -410,10 +406,6 @@
           "showMicPercent": false,
           "showBatteryIcon": false,
           "showDoNotDisturbIcon": true
-        },
-        {
-          "id": "bongoCat",
-          "enabled": true
         }
       ],
       "spacing": 4,
@@ -603,10 +595,6 @@
           "showMicPercent": false,
           "showBatteryIcon": false,
           "showDoNotDisturbIcon": true
-        },
-        {
-          "id": "bongoCat",
-          "enabled": false
         }
       ],
       "spacing": 0,
