@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Create and open a new timestamped Inbox note through Obsidian."""
 from datetime import datetime
+import os
 from pathlib import Path
 import subprocess
 import sys
 from urllib.parse import urlencode, quote
 
 now = datetime.now().astimezone()
-vault = Path.home() / "obsidian/obsidian-perso"
+# The vault name differs per machine; OBSIDIAN_VAULT_NAME overrides the MSI default.
+vault = Path(os.environ.get("OBSIDIAN_VAULT_NAME", "obsidian-perso"))
 # Microseconds keep consecutive captures distinct, including rapid presses.
 name = "Capture " + now.strftime("%Y-%m-%d %H-%M-%S-%f")
 uri = "obsidian://new?" + urlencode({

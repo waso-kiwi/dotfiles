@@ -1,6 +1,6 @@
 // Create a new personal Inbox note from any application.
 binds {
     Mod+Shift+O repeat=false hotkey-overlay-title="Obsidian: Capture a thought" {
-        spawn "/home/eli/dotfiles/bin/obsidian-quick-capture";
+        spawn-sh "~/dotfiles/bin/obsidian-quick-capture";
     }
 }
