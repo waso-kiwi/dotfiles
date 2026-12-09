@@ -1,4 +1,4 @@
-// Daily app layout: persistent workspaces and automatic app placement.
+// Daily app layout: persistent workspaces used by open-daily-layout.
 workspace "main-1" {
     open-on-output "GIGA-BYTE TECHNOLOGY CO., LTD. M27Q P 23313B000577"
 }
@@ -15,30 +15,46 @@ workspace "laptop-2" {
     open-on-output "Chimei Innolux Corporation 0x162F Unknown"
 }
 
-window-rule {
-    match app-id=r#"^org\.mozilla\.firefox$"#
-    open-on-workspace "main-1"
-}
-window-rule {
-    match app-id=r#"^[Cc]hat[Gg][Pp][Tt]$"#
-    open-on-workspace "main-2"
-}
-window-rule {
-    match app-id=r#"^[Ss]team$"#
-    open-on-workspace "main-3"
-}
-window-rule {
-    match app-id=r#"^[Dd]iscord$"#
-    open-on-workspace "laptop-1"
-}
-window-rule {
-    match app-id=r#"^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$"#
-    open-on-workspace "laptop-2"
+workspace "laptop-3" {
+    open-on-output "Chimei Innolux Corporation 0x162F Unknown"
 }
 
 binds {
     Mod+Shift+Semicolon hotkey-overlay-title="Increase width by 10%" { set-column-width "+10%"; }
+    Mod+Shift+G repeat=false hotkey-overlay-title="Open Gaming Layout" {
+        spawn "/home/eli/.local/bin/open-gaming-layout";
+    }
     Mod+Shift+A repeat=false hotkey-overlay-title="Open Daily App Layout" {
         spawn "/home/eli/.local/bin/open-daily-layout";
     }
+}
+
+window-rule {
+    match app-id=r#"^com\.t3tools\.T3Code$"#
+    open-on-workspace "main-2"
+}
+
+// Open normal Brave Origin windows at full workspace width.
+window-rule {
+    match app-id="^brave-origin$"
+    exclude title="^Picture-in-picture$"
+    default-column-width { proportion 1.0; }
+}
+
+// Brave Origin picture-in-picture videos.
+window-rule {
+    match app-id="^brave-origin$" title="^Picture-in-picture$"
+    open-floating true
+    default-column-width { fixed 480; }
+    default-window-height { fixed 270; }
+    default-floating-position x=20 y=20 relative-to="bottom-right"
+}
+
+// Bitwarden's detached browser extension window.
+window-rule {
+    match app-id=r#"^brave-nngceckbapebfimnlniiiahkandclblb-.*$"#
+    open-floating true
+    default-column-width { fixed 420; }
+    default-window-height { fixed 650; }
+    default-floating-position x=160 y=20 relative-to="top-right"
 }

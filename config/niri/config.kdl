@@ -238,9 +238,14 @@ window-rule {
     match app-id=r#"^gnome-calculator$"#
     match app-id=r#"^galculator$"#
     match app-id=r#"^blueman-manager$"#
-    match app-id=r#"^org\.gnome\.Nautilus$"#
+    match app-id=r#"^dev\.duxlabs\.files$"#
     match app-id=r#"^xdg-desktop-portal$"#
     open-floating true
+}
+window-rule {
+    match app-id=r#"^dev\.duxlabs\.files$"#
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.6; }
 }
 window-rule {
     match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
@@ -296,3 +301,28 @@ include optional=true "dms/alttab.kdl"
 include optional=true "dms/binds.kdl"
 include optional=true "dms/outputs.kdl"
 include optional=true "dms/cursor.kdl"
+
+// Personal Obsidian capture shortcut.
+include "obsidian-capture.kdl"
+
+// Recover app typing if Fcitx stops forwarding keys.
+binds {
+    Mod+Alt+R repeat=false hotkey-overlay-title="Toggle Remote Work" {
+        spawn "ghostty" "--title=Remote Work" "-e" "/home/eli/.local/bin/remote-work-toggle";
+    }
+    Mod+Shift+F12 hotkey-overlay-title="Recover typing (stop Fcitx)" { spawn "fcitx5-remote" "--check" "-e"; }
+}
+window-rule {
+    match app-id="herdr-app"
+    background-effect {
+      blur true
+    }
+}
+window-rule {
+    match app-id="com.t3tools.T3Code"
+    opacity 0.85
+    background-effect {
+      blur true
+      noise 0.02
+    }
+}

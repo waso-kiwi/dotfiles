@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Create and open a new timestamped Inbox note through Obsidian."""
+from datetime import datetime
+from pathlib import Path
+import subprocess
+import sys
+from urllib.parse import urlencode, quote
+
+now = datetime.now().astimezone()
+vault = Path.home() / "obsidian/obsidian-perso"
+# Microseconds keep consecutive captures distinct, including rapid presses.
+name = "Capture " + now.strftime("%Y-%m-%d %H-%M-%S-%f")
+uri = "obsidian://new?" + urlencode({
+    "vault": vault.name,
+    "file": "Inbox/" + name,
+    "content": "# Capture — " + now.strftime("%Y-%m-%d %H:%M") + "\n\n",
+    "paneType": "tab",
+}, quote_via=quote)
+if "--print-uri" in sys.argv:
+    print(uri)
+else:
+    subprocess.run(["xdg-open", uri], check=True)

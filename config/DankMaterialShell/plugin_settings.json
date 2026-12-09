@@ -4,7 +4,17 @@
     "selectedDeviceId": "bb3446af99fc4cf0903e28d2ad800ae9"
   },
   "quickCapture": {
-    "enabled": true
+    "enabled": true,
+    "postNotification": "toast",
+    "color_palette_preset": "custom",
+    "toolbar_color_primary": "#FFB4A4",
+    "toolbar_color_0": "#FFB4AB",
+    "toolbar_color_1": "#FF9800",
+    "toolbar_color_2": "#2196F3",
+    "toolbar_color_3": "#E7BDB4",
+    "toolbar_color_4": "#3D3230",
+    "toolbar_color_5": "#F1DFDB",
+    "toolbar_color_6": "#1A110F"
   },
   "dankLauncherKeys": {
     "enabled": true
@@ -16,5 +26,19 @@
   "dankBitwarden": {
     "enabled": true,
     "trigger": "["
+  },
+  "bongoCat": {
+    "enabled": true,
+    "catSizePercent": 100,
+    "showMetrics": false
+  },
+  "discordNotifications": {
+    "enabled": false
+  },
+  "emojiLauncher": {
+    "enabled": true
+  },
+  "wallpaperCarousel": {
+    "enabled": true
   }
 }
