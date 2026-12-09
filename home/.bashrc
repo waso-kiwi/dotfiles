@@ -31,3 +31,6 @@ fi
 
 # opencode
 export PATH=/home/eli/.opencode/bin:$PATH
+
+# Plain as the editor everywhere, like Omarchy (Neovim over SSH or in a TTY).
+export EDITOR=plain VISUAL=plain SUDO_EDITOR=plain

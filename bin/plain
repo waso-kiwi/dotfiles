@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Open Plain (Omarchy's text editor) in the current DMS colours.
+#
+# Plain reads Omarchy's theme file, ~/.local/state/omarchy/current/theme/colors.toml,
+# and redraws when it changes. This writes that file from DMS's Matugen colours
+# before each launch, so Plain follows the wallpaper like the rest of the desktop.
+# Without a graphical session (SSH, a text console) it opens Neovim instead, so
+# it also works as $EDITOR there. Installed by plain-update; also usable as
+# $EDITOR, since Plain stays in the foreground until its window closes.
+
+if [[ -z ${WAYLAND_DISPLAY:-} && -z ${DISPLAY:-} ]] || [[ ! -x $HOME/.local/bin/plain-bin ]]; then
+    exec nvim "$@"
+fi
+
+/usr/bin/python3 -I - <<'EOF' || true
+import json, os
+from pathlib import Path
+
+home = Path.home()
+src = home / ".cache/DankMaterialShell/dms-colors.json"
+dest = home / ".local/state/omarchy/current/theme/colors.toml"
+try:
+    data = json.loads(src.read_text())
+except (OSError, ValueError):
+    raise SystemExit  # no DMS colours: Plain keeps its own palette
+
+mode = "light" if data.get("mode") == "light" else "dark"
+m = data["colors"][mode]
+t = {k: v.get(mode, v.get("default")) for k, v in data.get("dank16", {}).items()}
+
+def term(n, fallback):
+    return t.get(f"color{n}") or fallback
+
+palette = {
+    "accent": m["primary"],
+    "selection": m["primary_container"],
+    "muted": m["outline"],
+    "background": m["surface"],
+    "dark_background": m["surface_container_low"],
+    "darker_background": m["surface_container_lowest"],
+    "lighter_background": m["surface_container_high"],
+    "foreground": m["on_surface"],
+    "dark_foreground": m["on_surface_variant"],
+    "light_foreground": m["on_surface"],
+    "bright_foreground": m["inverse_surface"] if mode == "light" else m["on_background"],
+    "red": term(1, m["error"]),
+    "green": term(2, m["tertiary"]),
+    "yellow": term(3, m["secondary"]),
+    "blue": term(4, m["primary"]),
+    "magenta": m["tertiary"],
+    "cyan": term(6, m["primary"]),
+    "orange": term(11, term(3, m["secondary"])),
+    "brown": m["outline_variant"],
+    "bright_red": term(9, m["error"]),
+    "bright_green": term(10, m["tertiary"]),
+    "bright_yellow": term(11, m["secondary"]),
+    "bright_blue": term(12, m["primary"]),
+    "bright_magenta": term(13, m["tertiary"]),
+    "bright_cyan": term(14, m["primary"]),
+}
+text = f'mode = "{mode}"\n\n' + "".join(f'{k} = "{v}"\n' for k, v in palette.items())
+
+dest.parent.mkdir(parents=True, exist_ok=True)
+try:
+    if dest.read_text() == text:
+        raise SystemExit
+except OSError:
+    pass
+tmp = dest.with_suffix(".tmp")
+tmp.write_text(text)
+os.replace(tmp, dest)
+EOF
+
+exec "$HOME/.local/bin/plain-bin" "$@"

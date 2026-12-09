@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Build and install Plain, Omarchy's text editor (github.com/omacom/plain, MIT),
+# from its latest release tag. It compiles inside a throwaway podman container so
+# the host needs no compilers or Qt development packages, then installs the binary,
+# launcher and icon into ~/.local. Re-run it to update.
+#
+#   plain-update          build the latest release if it isn't installed yet
+#   plain-update --force  rebuild even if that release is already installed
+set -Eeuo pipefail
+
+REPO=https://github.com/omacom/plain
+BOX=plain-build
+SRC="${XDG_CACHE_HOME:-$HOME/.cache}/plain-build/src"
+STAMP="${XDG_DATA_HOME:-$HOME/.local/share}/plain/installed-version"
+BIN="$HOME/.local/bin/plain-bin"
+
+latest=$(git ls-remote --tags --refs --sort=-v:refname "$REPO" 'v*' | head -n1 | sed 's#.*/##')
+[[ -n $latest ]] || { echo "Could not find a Plain release." >&2; exit 1; }
+installed=$(cat "$STAMP" 2>/dev/null || true)
+if [[ $latest == "$installed" && ${1:-} != --force ]]; then
+    echo "Plain $latest is already installed."
+    exit 0
+fi
+echo "Building Plain $latest (installed: ${installed:-none})..."
+
+rm -rf "$SRC"
+mkdir -p "$(dirname "$SRC")"
+git clone -q --depth 1 --branch "$latest" "$REPO" "$SRC"
+
+# A throwaway container of this Fedora release, upgraded so its Qt matches the
+# host's. The dnf cache volume makes later builds faster.
+release=$(rpm -E %fedora)
+podman run --rm --security-opt label=disable \
+    -v "$SRC":/src -v "$BOX-dnf-cache":/var/cache/libdnf5 \
+    "registry.fedoraproject.org/fedora-toolbox:$release" bash -euc '
+        dnf upgrade -y -q --setopt=keepcache=1
+        dnf install -y -q --setopt=keepcache=1 cmake ninja-build gcc-c++ \
+            qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel
+        cmake -S /src -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+        cmake --build /src/build'
+
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" \
+    "$HOME/.local/share/icons/hicolor/scalable/apps" "$(dirname "$STAMP")"
+install -m 755 "$SRC/build/plain" "$BIN.new" && mv "$BIN.new" "$BIN"
+install -m 644 "$SRC/pkgbuild/plain.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/plain.svg"
+# Launch through the plain wrapper in dotfiles, which keeps its colours in step with DMS.
+# Declare every text type Omarchy sends to its editor, plus Python.
+types='text/plain;text/english;text/x-makefile;text/x-c++hdr;text/x-c++src;text/x-chdr;text/x-csrc;text/x-java;text/x-moc;text/x-pascal;text/x-tcl;text/x-tex;application/x-shellscript;text/x-c;text/x-c++;application/xml;text/xml;text/x-lua;text/css;text/x-shellscript;application/json;application/toml;application/x-yaml;application/yaml;text/x-ini;application/x-desktop;text/x-systemd-unit;text/x-python;text/x-python3;'
+sed -e 's#^Exec=plain #Exec='"$HOME"'/.local/bin/plain #' -e "s#^MimeType=.*#MimeType=$types#" \
+    "$SRC/pkgbuild/plain.desktop" > "$HOME/.local/share/applications/plain.desktop"
+update-desktop-database -q "$HOME/.local/share/applications" 2>/dev/null || true
+echo "$latest" > "$STAMP"
+echo "Plain $latest installed."
