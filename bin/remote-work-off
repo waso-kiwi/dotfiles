@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+echo "Returning to normal mode..."
+
+# Wake the displays before restoring the normal desktop settings.
+niri msg action power-on-monitors >/dev/null 2>&1 || true
+
+# Restore the settings that were active before remote-work mode.
+if ! dms ipc call inhibit disable; then
+    echo "Warning: the desktop idle inhibitor could not be disabled automatically." >&2
+fi
+if ! dms ipc call powerprofile set performance; then
+    echo "Warning: the Performance profile could not be restored automatically." >&2
+fi
+
+# Ask for the administrator password once, then close remote access.
+sudo -v
+sudo systemctl stop sshd
+sudo systemctl stop tailscaled
+
+echo
+echo "Normal mode is ON."
+echo "Tailscale and SSH are stopped and remain disabled at startup."

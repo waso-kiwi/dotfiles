@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -u
+
+toggle_remote_work() (
+    exec 9>"${XDG_RUNTIME_DIR:?}/remote-work-toggle.lock" || return 1
+    if ! flock -n 9; then
+        echo "Could not acquire the remote-work lock. Another toggle may be running." >&2
+        return 1
+    fi
+
+    local script_dir="${BASH_SOURCE[0]%/*}"
+    local ssh_state tailscale_state
+    ssh_state="$(systemctl show --property=ActiveState --value sshd.service)" || return 1
+    tailscale_state="$(systemctl show --property=ActiveState --value tailscaled.service)" || return 1
+
+    if [[ -z "$ssh_state" || -z "$tailscale_state" ]]; then
+        echo "Could not determine the state of SSH and Tailscale." >&2
+        return 1
+    fi
+
+    # If either service is still running, finish turning the mode off.
+    if [[ "$ssh_state" != inactive && "$ssh_state" != failed ]] ||
+       [[ "$tailscale_state" != inactive && "$tailscale_state" != failed ]]; then
+        # Authenticate before the off script restores desktop settings.
+        sudo -v || return 1
+        "$script_dir/remote-work-off"
+        return $?
+    fi
+
+    # Launch both apps before remote-work-on prompts for sudo or locks the desktop.
+    local app launch_failed=0
+    for app in t3code md.obsidian.Obsidian; do
+        # The apps can outlive the terminal, so they must not inherit the lock.
+        if ! gtk-launch "$app" 9>&-; then
+            echo "Could not launch $app." >&2
+            launch_failed=1
+        fi
+    done
+    if (( launch_failed )); then
+        return 1
+    fi
+
+    "$script_dir/remote-work-on"
+)
+
+if ! toggle_remote_work; then
+    if [[ -t 0 ]]; then
+        read -r -p "Press Enter to close. " || true
+    fi
+    exit 1
+fi

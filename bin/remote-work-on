@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+MODE_READY=0
+
+rollback_on_error() {
+    if [[ "$MODE_READY" -eq 0 ]]; then
+        set +e
+        sudo systemctl stop sshd tailscaled
+        dms ipc call inhibit disable
+        dms ipc call powerprofile set performance
+        echo "Remote-work mode could not be enabled; the previous mode was restored." >&2
+    fi
+}
+
+trap rollback_on_error ERR
+
+echo "Enabling remote-work idle mode..."
+
+# Ask for the administrator password once, up front.
+sudo -v
+
+# Keep the computer awake while it is meant to be reachable remotely.
+dms ipc call inhibit reason "Remote work: keep this PC reachable through Tailscale"
+dms ipc call inhibit enable
+
+# Use Fedora's low-power profile.
+dms ipc call powerprofile set power-saver
+
+# Start Tailscale first and wait briefly for its private IP to appear.
+sudo systemctl start tailscaled
+for _ in {1..10}; do
+    if tailscale ip -4 >/dev/null 2>&1; then
+        break
+    fi
+    sleep 1
+done
+
+if ! tailscale ip -4 >/dev/null 2>&1; then
+    echo "Tailscale did not become ready. SSH was not started." >&2
+    exit 1
+fi
+
+sudo systemctl start sshd
+
+MODE_READY=1
+
+TAILSCALE_IP="$(tailscale ip -4 | head -n 1)"
+echo
+echo "Remote-work idle mode is ON."
+echo "Connect from the other PC with: ssh eli@${TAILSCALE_IP}"
+echo "The desktop will lock and the displays will turn off in 5 seconds."
+sleep 5
+if ! dms ipc call lock lockAndOutputsOff; then
+    echo "The desktop could not be locked. Remote access will be stopped for safety." >&2
+    MODE_READY=0
+    false
+fi

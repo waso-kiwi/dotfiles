@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -u
+notify() { notify-send 'Gaming layout' "$1" 2>/dev/null || true; }
+windows=$(niri msg -j windows) || { notify 'Could not connect to Niri.'; exit 1; }
+workspaces=$(niri msg -j workspaces) || exit 1
+outputs=$(niri msg -j outputs) || exit 1
+# Only apply this layout when both configured screens are connected in order.
+if ! jq -e --argjson ws "$workspaces" '
+  ([$ws[] | select(.name == "main-1") | .output][0]) as $left |
+  ([$ws[] | select(.name == "laptop-1") | .output][0]) as $right |
+  $left != null and $right != null and $left != $right and
+  .[$left].logical.x < .[$right].logical.x
+' <<< "$outputs" >/dev/null; then
+    notify 'Connect both displays with the external monitor on the left.'
+    exit 1
+fi
+for pair in 'main-1 1' 'main-2 2' 'main-3 3' 'laptop-1 1' 'laptop-2 2' 'laptop-3 3'; do
+    read -r workspace index <<< "$pair"
+    niri msg action move-workspace-to-index "$index" --reference "$workspace" >/dev/null || exit 1
+done
+launched=false
+launch_if_missing() {
+    local pattern=$1; shift
+    if ! jq -e --arg p "$pattern" 'any(.[]; (.app_id // "") | test($p))' <<< "$windows" >/dev/null; then
+        "$@" >/dev/null 2>&1 &
+        launched=true
+    fi
+}
+launch_if_missing '^com\.t3tools\.T3Code$' /home/eli/.local/opt/t3code/T3-Code.AppImage
+launch_if_missing '^[Dd]iscord$' discord
+launch_if_missing '^brave-origin$' brave-origin-stable
+launch_if_missing '^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$' thunderbird
+declare -A processed=()
+place() {
+    local workspace=$1 pattern=$2 id found=false
+    while IFS= read -r id; do
+        [[ -z $id ]] && continue
+        found=true
+        [[ -n ${processed[$id]+yes} ]] && continue
+        niri msg action move-window-to-workspace --window-id "$id" --focus false "$workspace" >/dev/null || continue
+        processed[$id]=1
+    done < <(jq -r --arg p "$pattern" '.[] | select((.app_id // "") | test($p)) | .id' <<< "$windows")
+    [[ $found == true ]]
+}
+deadline=$((SECONDS+30)); settle=0
+while (( SECONDS <= deadline )); do
+    windows=$(niri msg -j windows) || break
+    found=0
+    place main-2 '^com\.t3tools\.T3Code$' && ((found+=1))
+    place laptop-1 '^[Dd]iscord$' && ((found+=1))
+    place laptop-2 '^brave-origin$' && ((found+=1))
+    place laptop-3 '^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$' && ((found+=1))
+    if (( found == 4 )); then
+        if [[ $launched == false ]]; then break; fi
+        if (( settle == 0 )); then settle=$((SECONDS+5)); elif (( SECONDS >= settle )); then break; fi
+    fi
+    sleep 0.25
+done
+# Clear the gaming workspace without closing unrelated windows.
+main_id=$(niri msg -j workspaces | jq -r '.[] | select(.name == "main-1") | .id')
+niri msg -j windows | jq -r --argjson ws "$main_id" '.[] | select(.workspace_id == $ws) | .id' | while IFS= read -r id; do
+    niri msg action move-window-to-workspace --window-id "$id" --focus false main-3 >/dev/null
+done
+niri msg action focus-workspace laptop-1 >/dev/null
+niri msg action focus-workspace main-1 >/dev/null
+(( found == 4 )) || notify 'Some apps did not open within 30 seconds.'
