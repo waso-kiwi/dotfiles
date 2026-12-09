@@ -6,7 +6,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 dnf repoquery --userinstalled --qf '%{name}\n' \
-  | grep -vE '^(kernel|kernel-core|kernel-modules)' \
+  | grep -vE '^(kernel|kernel-core|kernel-modules|kmod-nvidia-)' \
   | sort > "$REPO_DIR/packages/dnf-packages.txt"
 
 dnf copr list 2>/dev/null | awk '{print $1}' | sort > "$REPO_DIR/packages/copr-repos.txt"
