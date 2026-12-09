@@ -15,10 +15,12 @@ fi
 # Keep the named workspaces at the requested numeric positions on each output.
 niri msg action move-workspace-to-index 1 --reference main-1 >/dev/null
 niri msg action move-workspace-to-index 2 --reference main-2 >/dev/null
+niri msg action move-workspace-to-index 3 --reference main-3 >/dev/null
 niri msg action move-workspace-to-index 1 --reference laptop-1 >/dev/null
 niri msg action move-workspace-to-index 2 --reference laptop-2 >/dev/null
 
 launched_any=false
+obsidian_app_id='^(md\.obsidian\.Obsidian|[Oo]bsidian)$'
 
 launch_if_missing() {
     local app_id_pattern="$1"
@@ -39,6 +41,7 @@ if ! pgrep -u "$(id -u)" -x steam >/dev/null; then
 fi
 launch_if_missing '^[Dd]iscord$' discord
 launch_if_missing '^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$' thunderbird
+launch_if_missing "$obsidian_app_id" flatpak run md.obsidian.Obsidian
 
 # Move each app after Niri sees its window. Keeping this logic in the script
 # means apps launched normally stay on the user's current workspace.
@@ -82,6 +85,7 @@ brave_seen=false
 t3_seen=false
 discord_seen=false
 thunderbird_seen=false
+obsidian_seen=false
 placement_deadline=$((SECONDS + 30))
 settle_deadline=0
 
@@ -103,10 +107,13 @@ while ((SECONDS <= placement_deadline)); do
     if place_matching_windows laptop-2 '^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$' true; then
         thunderbird_seen=true
     fi
+    if place_matching_windows main-3 "$obsidian_app_id" true; then
+        obsidian_seen=true
+    fi
 
     if [[ "$brave_seen" == true && "$t3_seen" == true && \
           "$discord_seen" == true && \
-          "$thunderbird_seen" == true ]]; then
+          "$thunderbird_seen" == true && "$obsidian_seen" == true ]]; then
         if [[ "$launched_any" == false ]]; then
             break
         elif ((settle_deadline == 0)); then
