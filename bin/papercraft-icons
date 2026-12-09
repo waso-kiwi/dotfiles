@@ -1,0 +1,183 @@
+#!/usr/bin/python3 -I
+"""Build a "Papercraft" icon theme from Omarchy's app icons in the DMS colours.
+
+The icons are SVG templates from github.com/basecamp/omarchy (icons/papercraft),
+named after the Icon= of the desktop entries they are for. They are drawn in
+the current DMS (Matugen) colours into ~/.local/share/icons/Papercraft, a theme
+that inherits Adwaita and hicolor for every icon it doesn't draw. Select "Papercraft" as
+the icon theme in DMS settings.
+
+  papercraft-icons           redraw with the current DMS colours
+  papercraft-icons update    fetch the latest templates, then redraw
+  papercraft-icons remove    delete the Papercraft theme
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HOME = Path.home()
+SRC = HOME / ".local/share/papercraft-icons/omarchy"
+TEMPLATES = SRC / "icons/papercraft"
+# Templates of my own, drawn over the set icon by icon.
+MINE = HOME / ".config/papercraft-icons"
+THEME = HOME / ".local/share/icons/Papercraft"
+APPS = THEME / "scalable/apps"
+DMS_COLORS = HOME / ".cache/DankMaterialShell/dms-colors.json"
+REPO = "https://github.com/basecamp/omarchy"
+
+# Icon names this machine's apps use (Flatpak IDs, Fedora packages) that the
+# set draws under another name.
+ALIASES = {
+    "md.obsidian.Obsidian": "obsidian",
+    "com.bitwarden.desktop": "bitwarden",
+    "com.heroicgameslauncher.hgl": "heroic",
+    "discord": "omarchy-discord",
+    "us.zoom.Zoom": "zoom",
+    "com.t3tools.T3Code": "t3code",
+    "net.thunderbird.Thunderbird": "thunderbird",
+    "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-Default": "youtube-music",  # Chrome app
+    "com.actualbudget.actual": "actual-budget",
+    "dev.duxlabs.files": "folio",
+}
+
+INDEX = """[Icon Theme]
+Name=Papercraft
+Comment=Omarchy's papercraft app icons in the DMS colours
+Inherits=Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=512
+MinSize=8
+MaxSize=1024
+Type=Scalable
+Context=Applications
+"""
+
+
+def fetch():
+    if (SRC / ".git").is_dir():
+        subprocess.run(["git", "-C", str(SRC), "pull", "--ff-only", "-q"], check=True)
+        return
+    SRC.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none",
+                    "--sparse", REPO, str(SRC)], check=True)
+    subprocess.run(["git", "-C", str(SRC), "sparse-checkout", "set", "icons/papercraft"],
+                   check=True)
+
+
+def rgb(c):
+    c = c.lstrip("#")
+    return [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def mix(a, b, p):
+    return "#" + "".join(f"{round(x * (1 - p) + y * p):02x}" for x, y in zip(rgb(a), rgb(b)))
+
+
+def palette():
+    data = json.loads(DMS_COLORS.read_text())
+    mode = data.get("mode", "dark")
+    c = data["colors"][mode]
+    ansi = {k: v[mode] for k, v in data.get("dank16", {}).items()}
+    light = mode == "light"
+
+    if light:
+        paper = c["background"]
+        body = c["surface_container"]
+        shadow = mix(c["surface_container_highest"], c["on_surface"], 0.35)
+    else:
+        paper = c["on_surface"]
+        body = c["surface_container"]
+        shadow = c["surface_container_lowest"]
+
+    main = c["primary"]
+    red = ansi.get("color1", c["error"])
+    roles = {
+        "icon_main": main,
+        "icon_main_end": mix(main, paper, 0.3),
+        "icon_mark": c["tertiary"],
+        "icon_paper": paper,
+        "icon_body": body,
+        "icon_edge": c["outline"],
+        "icon_ink": mix(paper, body, 0.55),
+        "icon_shadow": shadow,
+        "icon_contrast": c["on_surface"] if light else shadow,
+        "icon_red": red,
+        "icon_orange": mix(red, ansi.get("color3", red), 0.4),
+    }
+    return mode, roles
+
+
+def write(path, text):
+    # Write beside the target and rename, so nothing reads a half-written file.
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def render():
+    if not TEMPLATES.is_dir():
+        fetch()
+    mode, roles = palette()
+    APPS.mkdir(parents=True, exist_ok=True)
+    write(THEME / "index.theme", INDEX)
+
+    sources = {}
+    for folder in (TEMPLATES, MINE):
+        if folder.is_dir():
+            for src in folder.iterdir():
+                if src.is_file() and not src.is_symlink():
+                    sources[src.name.removesuffix(".tpl")] = src
+
+    drawn = set()
+    for src in sorted(sources.values()):
+        if src.name.endswith(".svg.tpl"):
+            name = src.name[:-4]
+            svg = src.read_text()
+            for key, value in roles.items():
+                svg = svg.replace("{{ " + key + " }}", value)
+        elif src.name.endswith(".svg"):
+            name, svg = src.name, src.read_text()
+        else:
+            continue
+        write(APPS / name, svg)
+        drawn.add(name)
+
+    for alias, target in ALIASES.items():
+        if target + ".svg" in drawn:
+            link = APPS / (alias + ".svg")
+            link.unlink(missing_ok=True)
+            link.symlink_to(target + ".svg")
+            drawn.add(link.name)
+
+    for old in APPS.iterdir():
+        if old.name not in drawn:
+            old.unlink()
+
+    os.utime(THEME)  # nudge icon caches
+    print(f"Drew {len(drawn)} Papercraft icons ({mode} mode).")
+
+
+def remove():
+    shutil.rmtree(THEME, ignore_errors=True)
+    print("Removed the Papercraft theme. Templates remain in", SRC)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "render"
+    if cmd == "update":
+        fetch()
+        render()
+    elif cmd == "render":
+        render()
+    elif cmd == "remove":
+        remove()
+    else:
+        sys.exit(__doc__)
