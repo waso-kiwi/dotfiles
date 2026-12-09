@@ -175,7 +175,6 @@ hfsplus-tools
 hostname
 hplip
 hunspell
-hyperv-daemons
 ibus-gtk3
 ibus-gtk4
 ibus-m17n
@@ -271,7 +270,6 @@ nxpwireless-firmware
 opensc
 openssh-clients
 openssh-server
-open-vm-tools-desktop
 orca
 PackageKit-command-not-found
 PackageKit-gstreamer-plugin
@@ -347,7 +345,6 @@ python3-shtab
 python3-yarl
 python3-zipp
 qcom-wwan-firmware
-qemu-guest-agent
 qemu-kvm
 qt6-qtbase
 qt6-qtbase-gui
@@ -376,8 +373,6 @@ snapper
 snapshot
 sos
 speech-dispatcher
-spice-vdagent
-spice-webdavd
 sssd-common
 sssd-kcm
 sssd-proxy
@@ -411,7 +406,6 @@ util-linux
 vim-minimal
 virt-install
 virt-manager
-virtualbox-guest-additions
 virt-viewer
 vte-profile
 wget2-wget
