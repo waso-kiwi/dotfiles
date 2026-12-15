@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Build and install Signed, Omarchy's PDF signer (github.com/omacom/signed, MIT),
+# from its latest release tag. It compiles inside a throwaway podman container so
+# the host needs no compilers or Qt development packages, then installs the binary,
+# launcher and icon into ~/.local. Re-run it to update.
+#
+#   signed-update          build the latest release if it isn't installed yet
+#   signed-update --force  rebuild even if that release is already installed
+#
+# Runtime packages on the host: poppler-qt6, qpdf-libs, nss, qt6-qtdeclarative,
+# a Noto Sans font and xdg-desktop-portal.
+set -Eeuo pipefail
+
+REPO=https://github.com/omacom/signed
+BOX=signed-build
+SRC="${XDG_CACHE_HOME:-$HOME/.cache}/signed-build/src"
+STAMP="${XDG_DATA_HOME:-$HOME/.local/share}/signed/installed-version"
+BIN="$HOME/.local/bin/signed"
+
+latest=$(git ls-remote --tags --refs --sort=-v:refname "$REPO" 'v*' | head -n1 | sed 's#.*/##')
+[[ -n $latest ]] || { echo "Could not find a Signed release." >&2; exit 1; }
+installed=$(cat "$STAMP" 2>/dev/null || true)
+if [[ $latest == "$installed" && ${1:-} != --force ]]; then
+    echo "Signed $latest is already installed."
+    exit 0
+fi
+echo "Building Signed $latest (installed: ${installed:-none})..."
+
+rm -rf "$SRC"
+mkdir -p "$(dirname "$SRC")"
+git clone -q --depth 1 --branch "$latest" "$REPO" "$SRC"
+
+# A throwaway container of this Fedora release, upgraded so its Qt matches the
+# host's. The dnf cache volume makes later builds faster. The tests run offscreen.
+release=$(rpm -E %fedora)
+podman run --rm --security-opt label=disable \
+    -v "$SRC":/src -v "$BOX-dnf-cache":/var/cache/libdnf5 \
+    "registry.fedoraproject.org/fedora-toolbox:$release" bash -euc '
+        dnf upgrade -y -q --setopt=keepcache=1
+        dnf install -y -q --setopt=keepcache=1 cmake ninja-build gcc-c++ pkgconf-pkg-config \
+            qt6-qtbase-devel qt6-qtdeclarative-devel poppler-qt6-devel qpdf-devel \
+            nss-tools google-noto-sans-vf-fonts python3
+        cmake -S /src -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        cmake --build /src/build
+        ctest --test-dir /src/build --output-on-failure'
+
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" \
+    "$HOME/.local/share/icons/hicolor/scalable/apps" "$(dirname "$STAMP")"
+install -m 755 "$SRC/build/signed" "$BIN.new" && mv "$BIN.new" "$BIN"
+install -m 644 "$SRC/pkgbuild/signed.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/signed.svg"
+# Offered under Open With for PDFs; it doesn't become the default PDF viewer.
+sed -e 's#^Exec=signed #Exec='"$BIN"' #' \
+    "$SRC/pkgbuild/signed.desktop" > "$HOME/.local/share/applications/signed.desktop"
+update-desktop-database -q "$HOME/.local/share/applications" 2>/dev/null || true
+echo "$latest" > "$STAMP"
+echo "Signed $latest installed."

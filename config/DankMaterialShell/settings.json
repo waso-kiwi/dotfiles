@@ -116,7 +116,7 @@
       "w": 1,
       "h": 1,
       "small": true,
-      "col": 4,
+      "col": 6,
       "row": 5
     },
     {
@@ -127,10 +127,26 @@
       "small": true,
       "col": 0,
       "row": 5
+    },
+    {
+      "id": "idleInhibitor",
+      "enabled": true,
+      "w": 1,
+      "h": 1,
+      "col": 4,
+      "row": 5
+    },
+    {
+      "id": "doNotDisturb",
+      "enabled": true,
+      "w": 1,
+      "h": 1,
+      "col": 5,
+      "row": 5
     }
   ],
   "networkPreference": "ethernet",
-  "acMonitorTimeout": 3600,
+  "acMonitorTimeout": 2400,
   "acLockTimeout": 1800,
   "batteryNotifyLow": true,
   "matugenTemplateNeovim": true,
@@ -787,15 +803,17 @@
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "transparency": 0,
-        "weight": 0,
+        "weight": 100,
         "twoTone": true,
-        "showDate": false,
+        "showDate": true,
         "showDigitalSeconds": true,
-        "showAnalogNumbers": false,
+        "showAnalogNumbers": true,
         "showAnalogSeconds": true,
         "autoPosition": false,
         "colorMode": "default",
-        "customColor": "#ffffff"
+        "customColor": "#ffffff",
+        "fontFamily": "JetBrainsMono Nerd Font",
+        "rounded": false
       }
     },
     {
@@ -821,7 +839,7 @@
           "all"
         ],
         "syncPositionAcrossScreens": true,
-        "style": "expressive",
+        "style": "dots",
         "profileVisibility": "always",
         "passwordVisibility": "always"
       }
@@ -877,15 +895,17 @@
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "transparency": 0,
-        "weight": 0,
+        "weight": 100,
         "twoTone": true,
-        "showDate": false,
+        "showDate": true,
         "showDigitalSeconds": true,
-        "showAnalogNumbers": false,
+        "showAnalogNumbers": true,
         "showAnalogSeconds": true,
         "autoPosition": false,
         "colorMode": "default",
-        "customColor": "#ffffff"
+        "customColor": "#ffffff",
+        "fontFamily": "JetBrainsMono Nerd Font",
+        "rounded": false
       }
     },
     {
@@ -911,7 +931,7 @@
           "all"
         ],
         "syncPositionAcrossScreens": true,
-        "style": "expressive",
+        "style": "dots",
         "profileVisibility": "always",
         "passwordVisibility": "always"
       }
@@ -957,23 +977,16 @@
   "lockScreenShowPowerActions": true,
   "dashCards": [
     {
-      "id": "weather",
-      "w": 1,
-      "h": 1,
-      "col": 4,
-      "row": 3
-    },
-    {
       "id": "notifications",
       "w": 3,
-      "h": 2,
+      "h": 4,
       "col": 3,
       "row": 0
     },
     {
       "id": "calendar",
       "w": 3,
-      "h": 4,
+      "h": 5,
       "col": 0,
       "row": 0
     },
@@ -982,35 +995,21 @@
       "w": 1,
       "h": 1,
       "col": 5,
-      "row": 3
-    },
-    {
-      "id": "cpu",
-      "w": 1,
-      "h": 1,
-      "col": 3,
-      "row": 2
-    },
-    {
-      "id": "memory",
-      "w": 1,
-      "h": 1,
-      "col": 4,
-      "row": 2
+      "row": 4
     },
     {
       "id": "network",
       "w": 1,
       "h": 1,
-      "col": 5,
-      "row": 2
+      "col": 4,
+      "row": 4
     },
     {
       "id": "wellbeing",
       "w": 1,
       "h": 1,
       "col": 3,
-      "row": 3
+      "row": 4
     }
   ],
   "osdKeyboardLayoutEnabled": true,
@@ -1051,11 +1050,7 @@
     }
   ],
   "useAutoLocation": true,
-  "dashOptions": {
-    "overview": {
-      "panelRows": 4
-    }
-  },
+  "dashOptions": {},
   "fontFamily": "JetBrainsMono Nerd Font",
   "fontWeight": 400,
   "fontScale": 1,
@@ -1065,5 +1060,12 @@
   "reduceMotion": true,
   "radiusMode": "scale",
   "radiusStrength": 25,
-  "terminalOpacity": 100
+  "terminalOpacity": 100,
+  "lockScreenFontFamily": "JetBrainsMono Nerd Font",
+  "acPostLockMonitorTimeout": 60,
+  "batteryLockTimeout": 300,
+  "batteryMonitorTimeout": 420,
+  "batterySuspendTimeout": 900,
+  "batterySuspendBehavior": 0,
+  "lockBeforeSuspend": true
 }
