@@ -332,6 +332,7 @@ window-rule {
 window-rule {
     match app-id="orca-ide"
     opacity 0.92
+    default-column-width { proportion 1.0; }
     background-effect {
       blur true
       noise 0.02

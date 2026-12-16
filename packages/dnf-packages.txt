@@ -82,6 +82,7 @@ dracut-config-rescue
 dracut-live
 dracut-network
 dux-calendar-git
+dux-edit
 dux-files
 dux-gop
 dux-greeter
@@ -297,6 +298,7 @@ podman
 policycoreutils
 policycoreutils-python-utils
 polkit
+poppler-qt6
 prefixdevname
 procps-ng
 proton-vpn-daemon
@@ -352,6 +354,7 @@ qt6-qtdeclarative
 qt6-qtwayland-adwaita-decoration
 quickshell
 quota
+rclone
 realmd
 realtek-firmware
 rootfiles
@@ -379,6 +382,7 @@ sssd-proxy
 steam
 sudo
 sushi
+swayidle
 symlinks
 system-config-printer-udev
 systemd

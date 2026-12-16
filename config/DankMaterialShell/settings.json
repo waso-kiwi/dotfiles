@@ -812,7 +812,7 @@
         "autoPosition": false,
         "colorMode": "default",
         "customColor": "#ffffff",
-        "fontFamily": "JetBrainsMono Nerd Font",
+        "fontFamily": "OpenMono Nerd",
         "rounded": false
       }
     },
@@ -904,7 +904,7 @@
         "autoPosition": false,
         "colorMode": "default",
         "customColor": "#ffffff",
-        "fontFamily": "JetBrainsMono Nerd Font",
+        "fontFamily": "OpenMono Nerd",
         "rounded": false
       }
     },
@@ -1051,7 +1051,7 @@
   ],
   "useAutoLocation": true,
   "dashOptions": {},
-  "fontFamily": "JetBrainsMono Nerd Font",
+  "fontFamily": "OpenMono Nerd",
   "fontWeight": 400,
   "fontScale": 1,
   "springBounce": 0,
@@ -1061,7 +1061,7 @@
   "radiusMode": "scale",
   "radiusStrength": 25,
   "terminalOpacity": 100,
-  "lockScreenFontFamily": "JetBrainsMono Nerd Font",
+  "lockScreenFontFamily": "OpenMono Nerd",
   "acPostLockMonitorTimeout": 60,
   "batteryLockTimeout": 300,
   "batteryMonitorTimeout": 420,
