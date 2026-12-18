@@ -130,16 +130,5 @@ if [[ "$orca_seen" != true ]]; then
     notify "Orca did not open within 30 seconds."
 fi
 
-# Park Thunderbird in the DMS "mail" scratchpad (Mod+Alt+M shows it).
-# scratchpad move acts on the focused window, so focus each one first.
-if [[ "$thunderbird_seen" == true ]]; then
-    current_windows="$(niri msg -j windows 2>/dev/null)" || current_windows='[]'
-    while IFS= read -r window_id; do
-        [[ -z "$window_id" ]] && continue
-        niri msg action focus-window --id "$window_id" >/dev/null
-        dms ipc call scratchpad move mail >/dev/null 2>&1 || notify "Could not park Thunderbird in the scratchpad."
-    done < <(jq -r '.[] | select(.app_id | test("^(thunderbird|[Nn]et\\.thunderbird\\.Thunderbird)$")) | .id' <<<"$current_windows")
-fi
-
 # Finish on the primary workspace instead of whichever app happened to open last.
 niri msg action focus-workspace main-1 >/dev/null
