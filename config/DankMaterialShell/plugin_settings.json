@@ -4,7 +4,7 @@
     "selectedDeviceId": "bb3446af99fc4cf0903e28d2ad800ae9"
   },
   "quickCapture": {
-    "enabled": true,
+    "enabled": false,
     "postNotification": "toast",
     "color_palette_preset": "custom",
     "toolbar_color_primary": "#FFB4A4",

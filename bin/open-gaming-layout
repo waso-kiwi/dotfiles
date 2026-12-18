@@ -26,7 +26,7 @@ launch_if_missing() {
         launched=true
     fi
 }
-launch_if_missing '^com\.t3tools\.T3Code$' /home/eli/.local/opt/t3code/T3-Code.AppImage
+launch_if_missing '^orca-ide$' /home/eli/Applications/orca-linux.AppImage
 launch_if_missing '^[Dd]iscord$' discord
 launch_if_missing '^brave-origin$' brave-origin-stable
 launch_if_missing '^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$' thunderbird
@@ -46,7 +46,7 @@ deadline=$((SECONDS+30)); settle=0
 while (( SECONDS <= deadline )); do
     windows=$(niri msg -j windows) || break
     found=0
-    place main-2 '^com\.t3tools\.T3Code$' && ((found+=1))
+    place main-2 '^orca-ide$' && ((found+=1))
     place laptop-1 '^[Dd]iscord$' && ((found+=1))
     place laptop-2 '^brave-origin$' && ((found+=1))
     place laptop-3 '^(thunderbird|[Nn]et\.thunderbird\.Thunderbird)$' && ((found+=1))

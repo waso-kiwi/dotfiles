@@ -30,7 +30,7 @@ binds {
 }
 
 window-rule {
-    match app-id=r#"^com\.t3tools\.T3Code$"#
+    match app-id=r#"^orca-ide$"#
     open-on-workspace "main-2"
 }
 

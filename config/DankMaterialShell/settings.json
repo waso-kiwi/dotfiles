@@ -194,8 +194,8 @@
           "id": "focusedWindow",
           "enabled": false,
           "overflowPriority": 0,
-          "focusedWindowCompactMode": true,
-          "focusedWindowSize": 1
+          "focusedWindowSize": 1,
+          "focusedWindowShowAppName": false
         }
       ],
       "centerWidgets": [
@@ -213,18 +213,44 @@
           "id": "clipboard",
           "enabled": false
         },
-        "cpuUsage",
         {
-          "id": "memUsage",
           "enabled": true,
-          "showSwap": false,
-          "showInGb": false
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
         },
         {
-          "id": "gpuTemp",
+          "id": "sysmon",
           "enabled": true,
-          "selectedGpuIndex": 0,
-          "pciId": "10de:27a0"
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sysmon",
+          "enabled": true,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "gpu:0000:01:00.0",
+              "vals": [
+                "temp"
+              ]
+            }
+          ]
         },
         {
           "id": "dankKDEConnect",
@@ -256,6 +282,10 @@
           "showMicPercent": false,
           "showBatteryIcon": false,
           "showDoNotDisturbIcon": true
+        },
+        {
+          "id": "input_method_name",
+          "enabled": true
         }
       ],
       "spacing": 4,
@@ -360,8 +390,8 @@
           "id": "focusedWindow",
           "enabled": false,
           "overflowPriority": 0,
-          "focusedWindowCompactMode": true,
-          "focusedWindowSize": 1
+          "focusedWindowSize": 1,
+          "focusedWindowShowAppName": false
         }
       ],
       "centerWidgets": [
@@ -379,18 +409,44 @@
           "id": "clipboard",
           "enabled": false
         },
-        "cpuUsage",
         {
-          "id": "memUsage",
           "enabled": true,
-          "showSwap": false,
-          "showInGb": false
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
         },
         {
-          "id": "gpuTemp",
+          "id": "sysmon",
           "enabled": true,
-          "selectedGpuIndex": 0,
-          "pciId": "10de:27a0"
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sysmon",
+          "enabled": true,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "gpu:0000:01:00.0",
+              "vals": [
+                "temp"
+              ]
+            }
+          ]
         },
         {
           "id": "dankKDEConnect",
@@ -540,8 +596,8 @@
           "id": "focusedWindow",
           "enabled": false,
           "overflowPriority": 0,
-          "focusedWindowCompactMode": true,
-          "focusedWindowSize": 1
+          "focusedWindowSize": 1,
+          "focusedWindowShowAppName": false
         }
       ],
       "centerWidgets": [
@@ -568,18 +624,44 @@
           "id": "clipboard",
           "enabled": false
         },
-        "cpuUsage",
         {
-          "id": "memUsage",
           "enabled": true,
-          "showSwap": false,
-          "showInGb": false
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
         },
         {
-          "id": "gpuTemp",
+          "id": "sysmon",
           "enabled": true,
-          "selectedGpuIndex": 0,
-          "pciId": "10de:27a0"
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sysmon",
+          "enabled": true,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "gpu:0000:01:00.0",
+              "vals": [
+                "temp"
+              ]
+            }
+          ]
         },
         {
           "id": "dankKDEConnect",
@@ -712,7 +794,7 @@
     }
   },
   "frameThickness": 2,
-  "configVersion": 42,
+  "configVersion": 52,
   "blurBorderEnabled": true,
   "dockConfigs": [
     {
@@ -739,10 +821,12 @@
       "smartAutoHide": true,
       "useOverlayLayer": false,
       "editOnRightClick": false,
+      "showEditWidgetsInContextMenu": true,
       "showOnFullscreen": false,
       "openOnOverview": true,
       "groupByApp": true,
       "separatePinnedAndRunningApps": false,
+      "showRunningApps": true,
       "restoreSpecialWorkspaceOnClick": false,
       "isolateDisplays": false,
       "indicatorStyle": "circle",
@@ -995,14 +1079,55 @@
       "w": 1,
       "h": 1,
       "col": 5,
-      "row": 4
+      "row": 4,
+      "instanceId": "sysmon-2",
+      "config": {
+        "layout": "bars",
+        "style": "icon",
+        "metrics": [
+          {
+            "device": "cpu",
+            "vals": [
+              "usage",
+              "temp"
+            ],
+            "graph": false,
+            "on": true
+          },
+          {
+            "device": "memory",
+            "vals": [
+              "used"
+            ],
+            "graph": false,
+            "on": true
+          }
+        ]
+      }
     },
     {
-      "id": "network",
+      "id": "sysmon",
       "w": 1,
       "h": 1,
       "col": 4,
-      "row": 4
+      "row": 4,
+      "instanceId": "network-3",
+      "config": {
+        "layout": "tiles",
+        "style": "icon",
+        "graphInterval": 300,
+        "metrics": [
+          {
+            "device": "net",
+            "vals": [
+              "down",
+              "up"
+            ],
+            "graph": true,
+            "on": true
+          }
+        ]
+      }
     },
     {
       "id": "wellbeing",
@@ -1018,7 +1143,7 @@
   "widgetColorMode": "default",
   "systemTrayIconTintMode": "none",
   "dankLauncherV2Size": "compact",
-  "iconThemeDark": "Papercraft",
+  "iconThemeDark": "dux-icons",
   "dashTabs": [
     {
       "id": "overview",
@@ -1056,7 +1181,6 @@
   "fontScale": 1,
   "springBounce": 0,
   "motionEffect": 0,
-  "animationDuration": 250,
   "reduceMotion": true,
   "radiusMode": "scale",
   "radiusStrength": 25,
@@ -1067,5 +1191,13 @@
   "batteryMonitorTimeout": 420,
   "batterySuspendTimeout": 900,
   "batterySuspendBehavior": 0,
-  "lockBeforeSuspend": true
+  "lockBeforeSuspend": true,
+  "motionDuration": 0,
+  "controlCenterColumns": 8,
+  "screenshotNotify": false,
+  "screenshotAnnotate": true,
+  "iconShape": "rounded",
+  "iconFinish": "flat",
+  "iconTileColor": "ring",
+  "iconAppStyle": "themed"
 }

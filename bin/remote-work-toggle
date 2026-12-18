@@ -29,7 +29,7 @@ toggle_remote_work() (
 
     # Launch both apps before remote-work-on prompts for sudo or locks the desktop.
     local app launch_failed=0
-    for app in t3code md.obsidian.Obsidian; do
+    for app in orca-ide md.obsidian.Obsidian; do
         # The apps can outlive the terminal, so they must not inherit the lock.
         if ! gtk-launch "$app" 9>&-; then
             echo "Could not launch $app." >&2

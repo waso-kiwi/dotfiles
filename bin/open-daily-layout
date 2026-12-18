@@ -34,7 +34,7 @@ launch_if_missing() {
 }
 
 launch_if_missing '^brave-origin$' brave-origin-stable
-launch_if_missing '^com\.t3tools\.T3Code$' /home/eli/.local/opt/t3code/T3-Code.AppImage
+launch_if_missing '^orca-ide$' /home/eli/Applications/orca-linux.AppImage
 # Steam may already be running without an open window.
 if ! pgrep -u "$(id -u)" -x steam >/dev/null; then
     steam -silent >/dev/null 2>&1 &
@@ -82,7 +82,7 @@ place_matching_windows() {
 # Existing windows are placed immediately. For newly launched apps, allow time
 # for startup and a short settling period for any late-created main windows.
 brave_seen=false
-t3_seen=false
+orca_seen=false
 discord_seen=false
 thunderbird_seen=false
 obsidian_seen=false
@@ -95,8 +95,8 @@ while ((SECONDS <= placement_deadline)); do
     if place_matching_windows main-1 '^brave-origin$' true; then
         brave_seen=true
     fi
-    if place_matching_windows main-2 '^com\.t3tools\.T3Code$' false; then
-        t3_seen=true
+    if place_matching_windows main-2 '^orca-ide$' false; then
+        orca_seen=true
     fi
     if place_matching_windows main-2 '^[Ss]team$' false; then
         : # Place existing Steam windows without requiring one at startup.
@@ -111,7 +111,7 @@ while ((SECONDS <= placement_deadline)); do
         obsidian_seen=true
     fi
 
-    if [[ "$brave_seen" == true && "$t3_seen" == true && \
+    if [[ "$brave_seen" == true && "$orca_seen" == true && \
           "$discord_seen" == true && \
           "$thunderbird_seen" == true && "$obsidian_seen" == true ]]; then
         if [[ "$launched_any" == false ]]; then
@@ -126,8 +126,19 @@ while ((SECONDS <= placement_deadline)); do
     sleep 0.25
 done
 
-if [[ "$t3_seen" != true ]]; then
-    notify "T3 Code did not open within 30 seconds."
+if [[ "$orca_seen" != true ]]; then
+    notify "Orca did not open within 30 seconds."
+fi
+
+# Park Thunderbird in the DMS "mail" scratchpad (Mod+Alt+M shows it).
+# scratchpad move acts on the focused window, so focus each one first.
+if [[ "$thunderbird_seen" == true ]]; then
+    current_windows="$(niri msg -j windows 2>/dev/null)" || current_windows='[]'
+    while IFS= read -r window_id; do
+        [[ -z "$window_id" ]] && continue
+        niri msg action focus-window --id "$window_id" >/dev/null
+        dms ipc call scratchpad move mail >/dev/null 2>&1 || notify "Could not park Thunderbird in the scratchpad."
+    done < <(jq -r '.[] | select(.app_id | test("^(thunderbird|[Nn]et\\.thunderbird\\.Thunderbird)$")) | .id' <<<"$current_windows")
 fi
 
 # Finish on the primary workspace instead of whichever app happened to open last.
